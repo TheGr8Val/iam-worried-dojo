@@ -1,0 +1,9 @@
+# Material privado: no se publica
+*.pptx
+slides/speaker-notes*
+slides/qa-prep*
+_private/
+study/
+docs/
+*.zip
+assets/img/val.jpg

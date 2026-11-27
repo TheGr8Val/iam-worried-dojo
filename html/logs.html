@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Logs · IAM Worried</title>
+<meta name="description" content="Caso Aurora: detección y respuesta ante robo de identidad, abuso de OAuth, acceso anómalo en cloud y exfiltración.">
+<meta name="color-scheme" content="dark">
+<link rel="stylesheet" href="../assets/css/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Saltar al contenido</a>
+<header class="top"><div class="bar"><a class="brand" href="../html/index.html">IAM <b>Worried</b></a><nav class="tabs" aria-label="Secciones"><a href="../html/index.html">Inicio</a><a href="../html/timeline.html">Timeline</a><a href="../html/logs.html" aria-current="page">Logs</a><a href="../html/detections.html">Detecciones</a><a href="../html/playbook.html">Playbook</a><a href="../lab/index.html">Lab</a><a href="../html/resources.html">Recursos</a></nav></div></header>
+<main id="main">
+<p class="eyebrow">Evidencia</p><h1>Logs de identidad, SaaS y cloud</h1>
+<p class="lead">Muestras ficticias, simplificadas a los campos que importan. En naranja, lo que debería llamarte la atención.</p>
+<div class="controls" id="filters" role="group" aria-label="Filtrar por tipo">
+<button data-f="all" aria-pressed="true">Todo</button><button data-f="identidad" aria-pressed="false">Identidad</button><button data-f="saas" aria-pressed="false">SaaS</button><button data-f="cloud" aria-pressed="false">Cloud</button>
+<span style="flex:1"></span><span class="note" id="count" aria-live="polite"></span><button id="toggleEv" aria-pressed="false">Ocultar evidencia</button>
+</div>
+<div class="grid g2" id="logs"></div>
+<h2>Tablas y notas</h2>
+<div class="card"><table class="f">
+<tr><th scope="row">SigninLogs</th><td>Logins interactivos. ResultType 0 = éxito; 500121 = autenticación fuerte fallida.</td></tr>
+<tr><th scope="row">AADNonInteractiveUserSignInLogs</th><td>Renovaciones silenciosas de tokens. Punto ciego frecuente: muchos SOC no la ingieren.</td></tr>
+<tr><th scope="row">AuditLogs</th><td>Cambios en Entra: consents, apps, credenciales de service principals.</td></tr>
+<tr><th scope="row">OfficeActivity</th><td>Actividad en Exchange/SharePoint. MailItemsAccessed depende de licencia y configuración de auditoría.</td></tr>
+<tr><th scope="row">AADServicePrincipalSignInLogs</th><td>Sign-ins de identidades de máquina (secret o certificado).</td></tr>
+<tr><th scope="row">AzureActivity</th><td>Operaciones de control plane. <b>No registra lecturas</b>: la enumeración no aparece aquí.</td></tr>
+<tr><th scope="row">StorageBlobLogs</th><td>Data plane de Blob Storage. Requiere diagnostic settings por storage account.</td></tr>
+</table></div>
+
+</main>
+<footer class="foot"><div class="bar"><span>IAM Worried · Val Villalobos M. · DOJO Panama</span><span>Caso ficticio · contenido educativo blue team · CC BY 4.0</span></div></footer>
+<script src="../assets/js/data.js"></script>
+<script src="../assets/js/site.js"></script>
+</body>
+</html>

@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 340" width="1280" height="340" role="img" aria-label="IAM Worried: cuando una sesión legítima se convierte en un problema">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#050509"/><stop offset="1" stop-color="#0D0A18"/></linearGradient>
+    <linearGradient id="brand" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#A968F1"/><stop offset="1" stop-color="#EC4899"/></linearGradient>
+    <radialGradient id="aura" cx="1060" cy="150" r="380" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#A968F1" stop-opacity=".34"/><stop offset=".55" stop-color="#6A3FB5" stop-opacity=".1"/><stop offset="1" stop-color="#A968F1" stop-opacity="0"/></radialGradient>
+    <radialGradient id="core" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#F0C8FF"/><stop offset=".35" stop-color="#C77DFF" stop-opacity=".9"/><stop offset="1" stop-color="#A968F1" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect width="1280" height="340" rx="18" fill="url(#bg)"/>
+  <rect width="1280" height="340" rx="18" fill="url(#aura)"/>
+  <rect x=".5" y=".5" width="1279" height="339" rx="18" fill="none" stroke="#A968F1" stroke-opacity=".25"/>
+
+  <!-- orb -->
+  <g transform="translate(1060 150)" fill="none">
+    <circle r="150" stroke="#fff" stroke-opacity=".06"/>
+    <circle r="124" stroke="#fff" stroke-opacity=".08"/>
+    <circle r="100" stroke="#2B2540" stroke-width="14"/>
+    <circle r="100" stroke="#5EEAD4" stroke-width="3" stroke-dasharray="120 40 30 60" stroke-linecap="round"/>
+    <circle r="80" stroke="#A968F1" stroke-width="6" stroke-dasharray="190 24 60 24"/>
+    <circle r="62" stroke="#C77DFF" stroke-width="3" stroke-dasharray="40 14"/>
+    <circle r="44" stroke="#A968F1" stroke-width="8" stroke-opacity=".8"/>
+    <circle r="26" fill="url(#core)"/>
+    <circle r="7" fill="#fff"/>
+    <circle cx="136" cy="-30" r="4" fill="#A968F1"/>
+  </g>
+
+  <!-- wordmark + pill -->
+  <text x="64" y="58" fill="#EDEDF0" font-family="'Space Mono',Consolas,'Courier New',monospace" font-size="20" font-weight="700">TGV <tspan fill="#A968F1">_</tspan></text>
+  <rect x="64" y="84" width="380" height="34" rx="17" fill="#0A0A12" stroke="#fff" stroke-opacity=".16"/>
+  <circle cx="84" cy="101" r="4.5" fill="#5EEAD4"/>
+  <text x="98" y="106" fill="#9999A8" font-family="'Space Mono',Consolas,'Courier New',monospace" font-size="14" letter-spacing="1.5">DOJO PANAMA · BLUE TEAM · 60 MIN</text>
+
+  <text x="64" y="194" fill="#EDEDF0" font-family="'Geist','DM Sans',Arial,Helvetica,sans-serif" font-size="76" font-weight="700" letter-spacing="-2">IAM <tspan fill="url(#brand)">Worried.</tspan></text>
+  <text x="64" y="236" fill="#9999A8" font-family="'Geist','DM Sans',Arial,Helvetica,sans-serif" font-size="25">Cuando una sesión legítima se convierte en un problema.</text>
+
+  <!-- chain -->
+  <line x1="64" y1="288" x2="1216" y2="288" stroke="url(#brand)" stroke-opacity=".7" stroke-width="2" stroke-linecap="round"/>
+  <g font-family="'Space Mono',Consolas,'Courier New',monospace" font-size="14" fill="#9999A8" text-anchor="middle">
+    <circle cx="64" cy="288" r="7" fill="#A968F1"/><text x="64" y="319" text-anchor="start">identidad</text>
+    <circle cx="288" cy="288" r="7" fill="#A968F1"/><text x="288" y="319">token</text>
+    <circle cx="512" cy="288" r="7" fill="#C45FD0"/><text x="512" y="319">oauth</text>
+    <circle cx="736" cy="288" r="7" fill="#D955B8"/><text x="736" y="319">saas</text>
+    <circle cx="960" cy="288" r="7" fill="#EC4899"/><text x="960" y="319">cloud</text>
+    <circle cx="1216" cy="288" r="7" fill="#EC4899"/><text x="1216" y="319" text-anchor="end">datos</text>
+  </g>
+  <text x="150" y="58" fill="#6C6A80" font-family="'Space Mono',Consolas,'Courier New',monospace" font-size="14" >· thegr8val.me</text>
+</svg>

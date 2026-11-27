@@ -1,0 +1,10 @@
+<svg class="tokito-svg" width="400" height="520" viewBox="0 0 200 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Tokito">
+<rect x="83" y="140" width="34" height="108" rx="10" fill="#22D3EE" stroke="#0E7490" stroke-width="5"/>
+<path d="M117 196 h22 v14 h-22 M117 224 h30 v14 h-30" fill="#22D3EE" stroke="#0E7490" stroke-width="5" stroke-linejoin="round"/>
+<circle cx="100" cy="86" r="70" fill="#22D3EE" stroke="#0E7490" stroke-width="6"/>
+<circle cx="100" cy="30" r="7" fill="#0A0F1E" opacity=".35"/>
+<circle cx="86" cy="80" r="8" fill="#0A0F1E"/><circle cx="126" cy="80" r="8" fill="#0A0F1E"/>
+<path d="M66 70 h30" stroke="#0A0F1E" stroke-width="7" stroke-linecap="round"/>
+<path d="M106 62 l30 -6" stroke="#0A0F1E" stroke-width="7" stroke-linecap="round"/>
+<path d="M84 108 l32 -6" stroke="#0A0F1E" stroke-width="7" stroke-linecap="round"/>
+</svg>

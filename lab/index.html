@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab · IAM Worried</title>
+<meta name="description" content="Caso Aurora: detección y respuesta ante robo de identidad, abuso de OAuth, acceso anómalo en cloud y exfiltración.">
+<meta name="color-scheme" content="dark">
+<link rel="stylesheet" href="../assets/css/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Saltar al contenido</a>
+<header class="top"><div class="bar"><a class="brand" href="../html/index.html">IAM <b>Worried</b></a><nav class="tabs" aria-label="Secciones"><a href="../html/index.html">Inicio</a><a href="../html/timeline.html">Timeline</a><a href="../html/logs.html">Logs</a><a href="../html/detections.html">Detecciones</a><a href="../html/playbook.html">Playbook</a><a href="../lab/index.html" aria-current="page">Lab</a><a href="../html/resources.html">Recursos</a></nav></div></header>
+<main id="main">
+<p class="eyebrow">Laboratorio guiado</p><h1>Lab: cinco ejercicios</h1>
+<p class="lead">Trabaja sobre logs ficticios del Caso Aurora. No necesitas un tenant: solo leer, razonar y escribir tu lógica. Las versiones en Markdown están en esta misma carpeta.</p>
+<div class="card"><p class="eyebrow">Cómo usarlo</p><ol><li>Lee el objetivo y los logs.</li><li>Resuelve la tarea antes de abrir el resultado esperado.</li><li>Compara con la detección de la charla.</li><li>Responde la pregunta de reflexión pensando en tu propio entorno.</li></ol></div>
+<details class="card b-cy" id="ex1" open><summary><span class="did">01</span><span class="dname">Identidad comprometida</span><span class="pill cy">D1</span></summary><div class="body">
+<table class="f"><tr><th scope="row">Objetivo</th><td>Distinguir una fatiga de MFA con aprobación anómala de un usuario que simplemente perdió su teléfono.</td></tr><tr><th scope="row">Logs</th><td>SigninLogs (muestra ficticia abajo).</td></tr></table>
+<pre class="q"><code>TimeGenerated        UserPrincipalName          ResultType  IPAddress       ASN     DeviceManaged
+09:35:02  john.c@nimbus.example  500121      203.0.113.45    AS64500  false
+09:35:51  john.c@nimbus.example  500121      203.0.113.45    AS64500  false
+09:36:40  john.c@nimbus.example  500121      203.0.113.45    AS64500  false
+09:37:58  john.c@nimbus.example  500121      203.0.113.45    AS64500  false
+09:39:10  john.c@nimbus.example  500121      203.0.113.45    AS64500  false
+09:40:22  john.c@nimbus.example  500121      203.0.113.45    AS64500  false
+09:41:05  john.c@nimbus.example  0           203.0.113.45    AS64500  false
+--- contexto: últimos 30 días de john.c → solo AS64496 (oficina) y AS64499 (ISP hogar), dispositivo gestionado
+11:02:13  diego.m@nimbus.example    500121      192.0.2.10      AS64496  true
+11:03:40  diego.m@nimbus.example    500121      192.0.2.10      AS64496  true
+11:09:55  diego.m@nimbus.example    0           192.0.2.10      AS64496  true</code></pre>
+<table class="f"><tr><th scope="row">Señales</th><td><ul style="margin:0;padding-left:18px"><li>Número de desafíos MFA en una ventana corta</li><li>Desafíos denegados seguidos de una aprobación</li><li>ASN y estado del dispositivo frente al historial del usuario</li></ul></td></tr>
+<tr><th scope="row">Tarea</th><td>Compara a john.c y diego.m. Decide cuál es una alerta y con qué severidad. Escribe la lógica de la detección en pseudocódigo o KQL conceptual y define una exclusión razonable.</td></tr>
+<tr><th scope="row">Criterio de éxito</th><td>Identificas a john.c como verdadero positivo, justificas la severidad con ASN + dispositivo y propones al menos un falso positivo concreto.</td></tr></table>
+<div class="analog"><span class="k">ANALOGÍA</span>Alguien toca tu timbre siete veces hasta que abres. Lo importante no es el timbre, sino quién estaba en la puerta.</div>
+<p><b class="vi">Reflexión:</b> ¿Qué cambia en tu detección si la organización usa number matching? ¿Qué señal sigue siendo útil contra un proxy AiTM?</p>
+<details><summary class="btn" style="display:inline-block">Ver resultado esperado</summary><div class="card b-ok" style="margin-top:12px">john.c: 6 fallos + 1 éxito desde un ASN y dispositivo sin historial → D1, severidad alta. diego.m: dos fallos y un éxito desde la oficina con dispositivo gestionado → no alerta (probable cambio de teléfono o distracción).</div></details>
+<p class="note"><a href="exercise-1.md">exercise-1.md</a></p></div></details>
+<details class="card b-cy" id="ex2"><summary><span class="did">02</span><span class="dname">Token replay</span><span class="pill cy">D2</span></summary><div class="body">
+<table class="f"><tr><th scope="row">Objetivo</th><td>Detectar la reutilización de un token desde una IP donde el usuario nunca inició sesión interactivamente.</td></tr><tr><th scope="row">Logs</th><td>SigninLogs + AADNonInteractiveUserSignInLogs.</td></tr></table>
+<pre class="q"><code>[SigninLogs · interactivos, últimas 24 h]
+09:41:05  john.c  IP 203.0.113.45   SessionId 8f2c…a91
+08:02:11  john.c  IP 192.0.2.44     SessionId 77b1…c03   (oficina)
+
+[AADNonInteractiveUserSignInLogs · última hora]
+09:58:40  john.c  IP 192.0.2.44     SessionId 77b1…c03   App Teams
+10:05:12  john.c  IP 198.51.100.23  SessionId 8f2c…a91   App Exchange Online  UA: nunca visto
+10:07:30  john.c  IP 198.51.100.23  SessionId 8f2c…a91   App Microsoft Graph
+10:11:02  john.c  IP 198.51.100.23  SessionId 8f2c…a91   App SharePoint Online</code></pre>
+<table class="f"><tr><th scope="row">Señales</th><td><ul style="margin:0;padding-left:18px"><li>IP en sign-ins no interactivos sin login interactivo previo</li><li>Misma SessionId desde más de una IP</li><li>User agent nunca visto</li></ul></td></tr>
+<tr><th scope="row">Tarea</th><td>Encuentra los sign-ins no interactivos que no tienen login interactivo detrás. Agrupa por SessionId y explica por qué la SessionId 8f2c…a91 es más importante que la IP.</td></tr>
+<tr><th scope="row">Criterio de éxito</th><td>Tu lógica usa un leftanti (o equivalente) entre tablas, agrupa por SessionId y propone revocar sesiones como primera respuesta.</td></tr></table>
+<div class="analog"><span class="k">ANALOGÍA</span>Alguien usando tu pase después de que entraste. El torniquete ve un pase válido; la cámara ve otra cara.</div>
+<p><b class="vi">Reflexión:</b> ¿Qué falsos positivos generaría tu VPN corporativa o un proxy SSE? ¿Cómo los excluirías sin cegar la detección?</p>
+<details><summary class="btn" style="display:inline-block">Ver resultado esperado</summary><div class="card b-ok" style="margin-top:12px">Las tres filas desde 198.51.100.23 con SessionId 8f2c…a91. La sesión nació en 203.0.113.45 y salta a otra IP sin login: replay. 77b1…c03 es normal (misma IP de oficina).</div></details>
+<p class="note"><a href="exercise-2.md">exercise-2.md</a></p></div></details>
+<details class="card b-cy" id="ex3"><summary><span class="did">03</span><span class="dname">OAuth abuse</span><span class="pill cy">D3</span></summary><div class="body">
+<table class="f"><tr><th scope="row">Objetivo</th><td>Separar un consentimiento OAuth riesgoso de los consentimientos legítimos de todos los días.</td></tr><tr><th scope="row">Logs</th><td>AuditLogs (Consent to application) + contexto de riesgo de SigninLogs.</td></tr></table>
+<pre class="q"><code>Time   InitiatedBy  App            Publisher        Scopes                                   AppFirstSeen  RiskPrevSignIn
+08:15  ana.p        Zoom           verificado       User.Read Calendars.ReadWrite             2023-04-02    none
+09:20  luis.c       Miro           verificado       User.Read Files.Read                      2024-01-11    none
+10:18  john.c    DocSync Pro    no verificado    Mail.Read Files.Read.All offline_access   hoy           high
+13:40  marta.g      Grammarly      verificado       User.Read offline_access                  2022-09-30    none</code></pre>
+<table class="f"><tr><th scope="row">Señales</th><td><ul style="margin:0;padding-left:18px"><li>Scopes de lectura amplia + offline_access</li><li>App vista por primera vez en el tenant</li><li>Publisher no verificado</li><li>Sign-in riesgoso previo del mismo usuario</li></ul></td></tr>
+<tr><th scope="row">Tarea</th><td>Prioriza los cuatro consentimientos. Define qué combinación de señales eleva uno a alerta alta y escribe la respuesta en tres pasos.</td></tr>
+<tr><th scope="row">Criterio de éxito</th><td>Explicas por qué offline_access aumenta el riesgo y por qué el reset de contraseña no basta.</td></tr></table>
+<div class="analog"><span class="k">ANALOGÍA</span>Dar consent es prestarle tu llave a una app para que la use a tu nombre. El reset de contraseña no recupera esa llave.</div>
+<p><b class="vi">Reflexión:</b> Si tu tenant permite que cualquier usuario dé consent a cualquier app, ¿qué control preventivo propondrías y quién debería aprobarlo?</p>
+<details><summary class="btn" style="display:inline-block">Ver resultado esperado</summary><div class="card b-ok" style="margin-top:12px">Solo DocSync Pro cumple todas las señales → D3 alta. Respuesta: revocar el grant, deshabilitar el service principal de la app, revisar su actividad (MailItemsAccessed/FileDownloaded).</div></details>
+<p class="note"><a href="exercise-3.md">exercise-3.md</a></p></div></details>
+<details class="card b-cy" id="ex4"><summary><span class="did">04</span><span class="dname">Escalada IAM</span><span class="pill cy">D4</span></summary><div class="body">
+<table class="f"><tr><th scope="row">Objetivo</th><td>Detectar el abuso de una identidad de máquina y conectarlo con la identidad humana comprometida.</td></tr><tr><th scope="row">Logs</th><td>AADServicePrincipalSignInLogs + AzureActivity.</td></tr></table>
+<pre class="q"><code>[AADServicePrincipalSignInLogs]
+02:00  sp-finreports-etl   IP 10.20.0.15 (runner interno)   clientSecret  ← todos los días
+12:02  sp-finreports-etl   IP 198.51.100.23                 clientSecret
+
+[AzureActivity · últimos 30 días para sp-finreports-etl]
+Microsoft.DataFactory/factories/pipelines/createRun/action      diario
+
+[AzureActivity · hoy]
+12:15  sp-finreports-etl  Microsoft.Storage/storageAccounts/listKeys/action  stfinreports01</code></pre>
+<table class="f"><tr><th scope="row">Señales</th><td><ul style="margin:0;padding-left:18px"><li>Primera vez que el SP ejecuta una operación sensible</li><li>IP del SP fuera de su patrón</li><li>IP coincide con la sesión riesgosa de un usuario</li></ul></td></tr>
+<tr><th scope="row">Tarea</th><td>Explica qué hace sospechoso este evento y qué evidencia une a sp-finreports-etl con john.c. Indica qué NO vas a encontrar en AzureActivity y por qué.</td></tr>
+<tr><th scope="row">Criterio de éxito</th><td>Conectas humano y máquina por un pivote concreto y propones rotar secret y keys coordinando con el dueño del pipeline.</td></tr></table>
+<div class="analog"><span class="k">ANALOGÍA</span>Un empleado interno con llaves propias que todas las noches abre la misma puerta, y hoy pidió el manojo de llaves maestras desde la calle.</div>
+<p><b class="vi">Reflexión:</b> ¿Qué cambiaría si sp-finreports-etl fuera una managed identity en lugar de un SP con secret?</p>
+<details><summary class="btn" style="display:inline-block">Ver resultado esperado</summary><div class="card b-ok" style="margin-top:12px">listKeys por primera vez + sign-in desde 198.51.100.23, la misma IP del token replay de john.c → D4 crítica. AzureActivity no registra lecturas: la enumeración se infiere de los sign-ins del SP.</div></details>
+<p class="note"><a href="exercise-4.md">exercise-4.md</a></p></div></details>
+<details class="card b-cy" id="ex5"><summary><span class="did">05</span><span class="dname">Exfiltración</span><span class="pill cy">D5</span></summary><div class="body">
+<table class="f"><tr><th scope="row">Objetivo</th><td>Detectar lectura masiva de datos con baseline por cuenta, no con un umbral global.</td></tr><tr><th scope="row">Logs</th><td>StorageBlobLogs (dos storage accounts).</td></tr></table>
+<pre class="q"><code>Account          Ventana 15 min  Caller             AuthType     GB     p99 (30 días)
+stbackups01      02:00           10.20.0.40         OAuth        42.0   55.0
+stbackups01      02:15           10.20.0.40         OAuth        38.5   55.0
+stfinreports01   12:20           198.51.100.23      AccountKey    5.1    0.8
+stfinreports01   12:35           198.51.100.23      AccountKey    6.9    0.8
+stfinreports01   12:50           198.51.100.23      AccountKey    6.4    0.8
+stfinreports01   09:00           10.20.0.15         OAuth         0.3    0.8</code></pre>
+<table class="f"><tr><th scope="row">Señales</th><td><ul style="margin:0;padding-left:18px"><li>GB por ventana sobre el p99 de esa cuenta</li><li>Autenticación AccountKey en lugar de Entra ID</li><li>IP externa ya vista en etapas previas</li></ul></td></tr>
+<tr><th scope="row">Tarea</th><td>Decide qué filas alertan con un umbral global de 10 GB y cuáles con baseline p99 por cuenta. Calcula el total exfiltrado y redacta las tres primeras acciones de respuesta.</td></tr>
+<tr><th scope="row">Criterio de éxito</th><td>Demuestras por qué el umbral global falla, sumas correctamente el volumen y priorizas preservar evidencia.</td></tr></table>
+<div class="analog"><span class="k">ANALOGÍA</span>Sacar cajas de la bodega. En la bodega de backups salen 40 cajas cada noche; en la de finanzas, cinco ya es raro.</div>
+<p><b class="vi">Reflexión:</b> Si llegas a esta alerta, ¿en qué etapa anterior debió haberse detectado el caso? ¿Qué te faltaba para lograrlo?</p>
+<details><summary class="btn" style="display:inline-block">Ver resultado esperado</summary><div class="card b-ok" style="margin-top:12px">Umbral global: alerta en stbackups01 (falso positivo) y se pierde stfinreports01. Baseline p99: alerta en las tres ventanas de stfinreports01 (≈18,4 GB). Respuesta: rotar keys, invalidar SAS, preservar logs.</div></details>
+<p class="note"><a href="exercise-5.md">exercise-5.md</a></p></div></details>
+<p class="disclaimer"><b class="al">Disclaimer.</b> Nimbus Corp, John C., las IPs (rangos de documentación RFC 5737), apps y recursos son ficticios. Este material es defensivo: no incluye comandos ofensivos, payloads, URLs de phishing ni pasos para ejecutar ataques. Las queries son conceptuales.</p>
+</main>
+<footer class="foot"><div class="bar"><span>IAM Worried · Val Villalobos M. · DOJO Panama</span><span>Caso ficticio · contenido educativo blue team · CC BY 4.0</span></div></footer>
+<script src="../assets/js/data.js"></script>
+<script src="../assets/js/site.js"></script>
+</body>
+</html>

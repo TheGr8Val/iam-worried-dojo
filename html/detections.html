@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Detecciones · IAM Worried</title>
+<meta name="description" content="Caso Aurora: detección y respuesta ante robo de identidad, abuso de OAuth, acceso anómalo en cloud y exfiltración.">
+<meta name="color-scheme" content="dark">
+<link rel="stylesheet" href="../assets/css/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Saltar al contenido</a>
+<header class="top"><div class="bar"><a class="brand" href="../html/index.html">IAM <b>Worried</b></a><nav class="tabs" aria-label="Secciones"><a href="../html/index.html">Inicio</a><a href="../html/timeline.html">Timeline</a><a href="../html/logs.html">Logs</a><a href="../html/detections.html" aria-current="page">Detecciones</a><a href="../html/playbook.html">Playbook</a><a href="../lab/index.html">Lab</a><a href="../html/resources.html">Recursos</a></nav></div></header>
+<main id="main">
+<p class="eyebrow">Detection engineering</p><h1>Cinco detecciones</h1>
+<p class="lead">Misma estructura para las cinco. Son conceptuales: adáptalas a tu SIEM, tus campos y tu baseline.</p>
+<div class="controls"><button class="btn" data-toggle-all="open">Expandir todas</button><button class="btn" data-toggle-all="close">Contraer todas</button></div>
+<div id="dets"></div>
+<h2>Modelo mental</h2>
+<div class="grid g3">
+<div class="card"><h3 class="cy">Evento</h3><p class="mu">Un registro: un login, un consent, un GetBlob.</p></div>
+<div class="card"><h3 class="cy">Señal</h3><p class="mu">Un evento que se desvía del baseline de esa entidad.</p></div>
+<div class="card b-vi"><h3 class="vi">Detección</h3><p class="mu">Señal + contexto suficiente para actuar.</p></div>
+<div class="card b-al"><h3 class="al">Caso</h3><p class="mu">Varias detecciones que comparten entidad o pivote.</p></div>
+</div>
+
+</main>
+<footer class="foot"><div class="bar"><span>IAM Worried · Val Villalobos M. · DOJO Panama</span><span>Caso ficticio · contenido educativo blue team · CC BY 4.0</span></div></footer>
+<script src="../assets/js/data.js"></script>
+<script src="../assets/js/site.js"></script>
+</body>
+</html>

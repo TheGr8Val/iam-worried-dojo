@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inicio · IAM Worried</title>
+<meta name="description" content="Caso Aurora: detección y respuesta ante robo de identidad, abuso de OAuth, acceso anómalo en cloud y exfiltración.">
+<meta name="color-scheme" content="dark">
+<link rel="stylesheet" href="../assets/css/site.css">
+</head>
+<body>
+<a class="skip" href="#main">Saltar al contenido</a>
+<header class="top"><div class="bar"><a class="brand" href="../html/index.html">IAM <b>Worried</b></a><nav class="tabs" aria-label="Secciones"><a href="../html/index.html" aria-current="page">Inicio</a><a href="../html/timeline.html">Timeline</a><a href="../html/logs.html">Logs</a><a href="../html/detections.html">Detecciones</a><a href="../html/playbook.html">Playbook</a><a href="../lab/index.html">Lab</a><a href="../html/resources.html">Recursos</a></nav></div></header>
+<main id="main">
+<section class="hero">
+<p class="tag">DOJO PANAMA · CHARLA BLUE TEAM · 60 MIN</p>
+<h1>IAM <span class="cy">Worried</span></h1>
+<p class="lead">Cuando una sesión legítima se convierte en un problema. Detección y respuesta ante robo de identidad, abuso de OAuth, acceso anómalo en cloud y exfiltración de datos.</p>
+</section>
+
+<h2 id="resumen">Resumen</h2>
+<div class="grid g3">
+<div class="card b-cy"><p class="eyebrow">Pregunta guía</p><p>¿Cómo sabe un SOC que una identidad legítima está siendo abusada <b>antes</b> de que los datos salgan?</p></div>
+<div class="card b-vi"><p class="eyebrow">Te llevas</p><p>Señales por etapa, 5 detecciones conceptuales con KQL, un playbook y una checklist.</p></div>
+<div class="card b-ok"><p class="eyebrow">Para practicar</p><p>Un laboratorio guiado de 5 ejercicios sobre logs ficticios. <a href="../lab/index.html">Ir al lab →</a></p></div>
+</div>
+
+<h2 id="whoami">$ whoami</h2>
+<div class="card who">
+<div class="avatar">TGV _</div>
+<div><h3 style="font-size:28px">Val Villalobos M. <span class="mu" style="font-size:18px">· theGr8val</span></h3>
+<p>Senior Threat Hunter con más de 10 años en ciberseguridad: threat hunting, threat intelligence, operaciones contra crimen digital, diseño de SOC y DFIR. Quiso ser chef, pasó por las telecomunicaciones y terminó en ciberseguridad, donde se dedica a entender por qué una sesión perfectamente válida hace cosas que no tienen sentido.</p>
+<p class="links"><a href="https://thegr8val.me">thegr8val.me</a><a href="https://github.com/theGr8Val">github/theGr8Val</a><a href="https://www.instagram.com/thegr8val/">ig @thegr8val</a><a href="https://medium.com/@thegr8val">medium @thegr8val</a></p></div>
+</div>
+
+<h2 id="real">Esto ya pasó</h2>
+<p class="mu">Aurora es ficticio. Estos tres casos reales no lo son.</p>
+<div class="grid g3">
+<div class="card b-vi"><p class="eyebrow vi">Ago 2025 · UNC6395</p><h3>Salesloft Drift</h3><p class="mu">Tokens OAuth comprometidos de la integración de Drift usados para acceder a instancias de Salesforce de clientes y exportar datos, buscando secretos (AWS, Snowflake).</p><p class="note"><a href="https://cloud.google.com/blog/topics/threat-intelligence/data-theft-salesforce-instances-via-salesloft-drift">GTIG / Mandiant</a></p></div>
+<div class="card b-cy"><p class="eyebrow">Jun 2026</p><h3>Klue → Salesforce</h3><p class="mu">Una credencial legacy de un servicio de integración permitió robar los tokens OAuth que los clientes habían concedido a Klue para Salesforce.</p><p class="note"><a href="https://www.nudgesecurity.com/post/klue-breach-exposes-salesforce-data-across-the-saas-supply-chain">Resumen del incidente</a></p></div>
+<div class="card b-al"><p class="eyebrow al">2026 · ShinyHunters</p><h3>Tokens de sesión a escala</h3><p class="mu">Un actor afiliado extrajo más de 2.100 conjuntos de tokens de sesión de Azure AD de más de 40 tenants en unas 34 horas.</p><p class="note">Fuente: Anthropic Threat Intelligence Report, sept. 2026</p></div>
+</div>
+<p class="lead" style="margin-top:18px"><b class="al">El atacante no siempre necesita malware.</b></p>
+
+<h2 id="caso">Caso Aurora</h2>
+<div class="grid g2">
+<div class="card"><p><b>Nimbus Corp</b>, empresa de servicios financieros con Microsoft 365, Entra ID, Azure, Copilot y SaaS. <b>John C.</b>, analista financiero sin roles privilegiados, con acceso a reportes trimestrales y datos de clientes.</p><p>Un operador externo busca esos datos. No usa malware: todo ocurre por canales autorizados.</p></div>
+<div class="card b-al"><p class="eyebrow">En números</p><p>7 pushes MFA · 1 consent OAuth · 2.300 correos · 640 archivos · 1 service principal · <b class="al">18,4 GB</b> fuera en 35 minutos. <b class="cy">2 horas</b> de ventaja si el SOC correlaciona a las 10:20.</p></div>
+</div>
+
+<h2 id="cadena">Attack chain <span class="mu" style="font-size:18px">· haz clic en cada etapa</span></h2>
+<div class="chain" id="chain" aria-label="Etapas del ataque"></div>
+<div class="card stagepanel" id="stagepanel" role="tabpanel" aria-live="polite"></div>
+
+<h2>Explora</h2>
+<div class="grid g3">
+<a class="card" href="timeline.html" style="text-decoration:none;color:inherit"><h3 class="cy">Timeline →</h3><p class="mu">El incidente minuto a minuto, con evidencia.</p></a>
+<a class="card" href="logs.html" style="text-decoration:none;color:inherit"><h3 class="cy">Logs →</h3><p class="mu">Muestras ficticias de identidad, SaaS y cloud.</p></a>
+<a class="card" href="detections.html" style="text-decoration:none;color:inherit"><h3 class="cy">Detecciones →</h3><p class="mu">5 fichas con queries para copiar.</p></a>
+<a class="card" href="playbook.html" style="text-decoration:none;color:inherit"><h3 class="cy">Playbook →</h3><p class="mu">Contener sin romper el negocio + checklist.</p></a>
+<a class="card" href="../lab/index.html" style="text-decoration:none;color:inherit"><h3 class="cy">Lab →</h3><p class="mu">5 ejercicios guiados.</p></a>
+<a class="card" href="resources.html" style="text-decoration:none;color:inherit"><h3 class="cy">Recursos →</h3><p class="mu">MITRE, Microsoft Learn y más.</p></a>
+</div>
+
+<h2 id="qr">Lleva el repo</h2>
+<div class="card" style="display:flex;gap:28px;align-items:center;flex-wrap:wrap">
+<div class="qr"><img src="../assets/img/qr-repo.png" alt="QR al repositorio" width="180" height="180"></div>
+<div><p>Repositorio: <a href="https://github.com/theGr8Val/iam-worried-dojo">https://github.com/theGr8Val/iam-worried-dojo</a></p><p class="lead"><b class="cy">La correlación convierte eventos en un incidente.</b></p></div>
+</div>
+<h2>Disclaimer</h2>
+<p class="disclaimer"><b class="al">Disclaimer.</b> Nimbus Corp, John C., las IPs (rangos de documentación RFC 5737), apps y recursos son ficticios. Este material es defensivo: no incluye comandos ofensivos, payloads, URLs de phishing ni pasos para ejecutar ataques. Las queries son conceptuales.</p>
+
+</main>
+<footer class="foot"><div class="bar"><span>IAM Worried · Val Villalobos M. · DOJO Panama</span><span>Caso ficticio · contenido educativo blue team · CC BY 4.0</span></div></footer>
+<script src="../assets/js/data.js"></script>
+<script src="../assets/js/site.js"></script>
+</body>
+</html>
